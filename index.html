@@ -70,6 +70,19 @@
         .mini-balloon.popped { transform: scale(1.5); opacity: 0; pointer-events: none; }
         @keyframes float { 0%, 100%{transform: translateY(0);} 50%{transform: translateY(-10px);} }
 
+        /* New Animations */
+        .fly-up { animation: flyUp 1.2s forwards cubic-bezier(0.5, 0, 0.2, 1); }
+        @keyframes flyUp { 
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-120vh) scale(0.6); opacity: 0; }
+        }
+
+        .slide-up { animation: slideUp 1s forwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes slideUp {
+            0% { transform: translateY(100vh); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
         /* Modals */
         .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 100; padding: 1rem; }
         .modal.active { opacity: 1; pointer-events: auto; }
@@ -114,7 +127,7 @@
         @keyframes flicker { 0% { transform: scale(1) rotate(-3deg); } 100% { transform: scale(1.1) rotate(3deg); } }
         
         .wind-gust { position: absolute; font-size: 4rem; right: -50px; top: 50%; transform: translateY(-50%); opacity: 0; transition: right 1s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.5s; pointer-events: none; z-index: 20; }
-        .wind-gust.blowing { right: 120%; opacity: 1; }
+        .wind-gust.blowing { right: 150%; opacity: 1; }
 
     </style>
 </head>
@@ -176,10 +189,10 @@
         </div>
     </div>
 
-    <!-- Screen 3: Balloon Flood & Traits -->
-    <div id="screen-traits" class="screen">
+    <!-- Screen 3: Balloon Flood & Sliding Traits -->
+    <div id="screen-traits" class="screen overflow-hidden">
         <div id="flood-container" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
-        <div id="traits-content" class="hidden flex-col items-center z-10 w-full max-w-sm">
+        <div id="traits-content" class="hidden flex-col items-center z-10 w-full max-w-sm opacity-0">
             <h2 class="cursive text-4xl text-white mb-6 text-center font-bold drop-shadow-md">Open the notes 💌</h2>
             <div class="grid grid-cols-2 gap-4 w-full">
                 <div class="trait-box" onclick="openTrait(this, 0)">Cutie 🥰</div>
@@ -190,11 +203,20 @@
         </div>
     </div>
 
-    <!-- Screen 4: Cake & Candles -->
+    <!-- Screen 4: Bigger Cake & Teddy -->
     <div id="screen-cake" class="screen">
-        <h2 class="cursive text-5xl text-white mb-16 font-bold drop-shadow-lg">Make a Wish! 🕯️</h2>
         
-        <div class="relative flex justify-center items-end h-40 mb-12 w-full max-w-sm">
+        <!-- Teddy Bear with Speech Bubble -->
+        <div class="absolute top-12 flex flex-col items-center justify-center w-full z-20">
+            <div class="bg-white px-5 py-3 rounded-3xl shadow-xl relative mb-2 animate-bounce border-2 border-pink-300">
+                <span class="font-bold text-red-900 text-xl font-cursive">Happy Birthday <span id="teddy-name"></span>!</span>
+                <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-white"></div>
+            </div>
+            <div class="text-[5rem] drop-shadow-xl mt-2">🧸</div>
+        </div>
+
+        <!-- SCALED UP CAKE (scale-125 for mobile, md:scale-150 for bigger screens) -->
+        <div class="relative flex justify-center items-end h-40 mt-40 mb-16 w-full max-w-sm transform scale-125 md:scale-150">
             <!-- The Wind Gust -->
             <div class="wind-gust" id="wind">💨</div>
             
@@ -206,7 +228,7 @@
             </div>
         </div>
 
-        <button onclick="blowCandles()" id="blow-btn" class="bg-white text-red-700 font-black py-4 px-10 rounded-full uppercase shadow-2xl hover:bg-pink-100 transition-colors transform hover:scale-105 active:scale-95">
+        <button onclick="blowCandles()" id="blow-btn" class="bg-white text-red-700 font-black py-4 px-10 rounded-full uppercase shadow-2xl hover:bg-pink-100 transition-colors transform hover:scale-105 active:scale-95 mt-4 z-30">
             Blow Candles 🌬️
         </button>
     </div>
@@ -218,6 +240,20 @@
             <div class="gift-box shaking" data-clicks="0" onclick="tapGift(this, ['🍫','🍫','🍫','🍫','🍬'])">🎁</div>
             <div class="gift-box shaking" data-clicks="0" onclick="tapGift(this, ['💐','🌸','🌹','🌻','🌷'])">🎁</div>
             <div class="gift-box shaking" data-clicks="0" onclick="tapGift(this, ['🧸','🧸','💖','🧸','✨'])">🎁</div>
+        </div>
+    </div>
+
+    <!-- Screen 6: Final Note Envelope -->
+    <div id="screen-final" class="screen">
+        <h2 class="cursive text-4xl text-white mb-8 text-center drop-shadow-md">One last thing...</h2>
+        <div class="relative w-64 h-48 bg-[#fecfef] rounded-lg shadow-2xl flex items-center justify-center cursor-pointer transform hover:scale-105 transition" onclick="showFinalSecretNote()">
+            <!-- Top Flap -->
+            <div class="absolute top-0 left-0 w-0 h-0 border-l-[128px] border-l-transparent border-r-[128px] border-r-transparent border-t-[100px] border-t-[#ff9a9e]"></div>
+            <!-- Bottom Fold -->
+            <div class="absolute bottom-0 left-0 w-0 h-0 border-l-[128px] border-l-transparent border-r-[128px] border-r-transparent border-b-[100px] border-b-[#ffccd5]"></div>
+            
+            <!-- Center Emoji -->
+            <div class="z-10 text-6xl drop-shadow-md mt-6 animate-pulse">😶</div>
         </div>
     </div>
 
@@ -278,7 +314,8 @@
         }
 
         // --- Screen 1: Login ---
-        const db = { "9804": "Anisha", "9863": "Mahima" };
+        // ADDED 0419 as 'mine gf'
+        const db = { "9804": "Anisha", "9863": "Mahima", "0419": "mine gf" };
         let pinCode = "";
         let userName = ""; 
         let musicStarted = false;
@@ -305,6 +342,7 @@
         function checkCode() {
             if (db[pinCode]) {
                 userName = db[pinCode]; 
+                document.getElementById('teddy-name').innerText = userName; // Set name for Teddy Bear
                 switchScreen('screen-login', 'screen-square');
             } else {
                 document.getElementById('error-msg').classList.remove('hidden');
@@ -337,7 +375,6 @@
             }, true);
         }
 
-        // --- UPDATED LETTER: NOW STARTS WITH "Dear [Name]" ---
         function getLetterText() {
             return `Dear ${userName},
 
@@ -353,10 +390,32 @@ Ur friend
 Samrat 🙃`;
         }
 
+        // MODIFIED TO INCLUDE FLIP-BACK AND FLY-UP ANIMATION
         function openLetter() {
             showModal(getLetterText(), () => {
-                switchScreen('screen-square', 'screen-traits');
-                setTimeout(startBalloonFlood, 800);
+                
+                // 1. Flip it back to close the envelope
+                document.getElementById('flipper').classList.remove('flipped');
+                
+                // 2. Wait for it to flip, then fly it up
+                setTimeout(() => {
+                    document.getElementById('flip-container').classList.add('fly-up');
+                    
+                    // 3. Wait for it to fly away, then switch to the Traits screen
+                    setTimeout(() => {
+                        switchScreen('screen-square', 'screen-traits');
+                        
+                        // 4. Slide up the trait boxes
+                        setTimeout(() => {
+                            document.getElementById('traits-content').classList.remove('hidden');
+                            document.getElementById('traits-content').classList.add('flex', 'slide-up');
+                            startBalloonFlood();
+                        }, 800); // 800ms is the CSS switchScreen fade time
+                        
+                    }, 1200); 
+
+                }, 800);
+
             }, false);
         }
 
@@ -377,7 +436,6 @@ Samrat 🙃`;
                     
                     setTimeout(() => { b.style.bottom = '110vh'; }, 50);
                     
-                    // Pop themselves
                     setTimeout(() => {
                         b.classList.add('burst');
                         setTimeout(()=> b.remove(), 200);
@@ -385,11 +443,6 @@ Samrat 🙃`;
                     
                 }, i * 100);
             }
-
-            setTimeout(() => {
-                document.getElementById('traits-content').classList.remove('hidden');
-                document.getElementById('traits-content').classList.add('flex');
-            }, 4500);
         }
 
         const traitMessages = [
@@ -407,7 +460,6 @@ Samrat 🙃`;
             showModal(traitMessages[index], () => {
                 if(traitsOpened === 4) {
                     setTimeout(() => {
-                        // Transitions straight to the Cake after 4 squares are read
                         switchScreen('screen-traits', 'screen-cake');
                     }, 500);
                 }
@@ -416,26 +468,22 @@ Samrat 🙃`;
 
         // --- Screen 4: Cake & Candles ---
         function blowCandles() {
-            // Disable button
             document.getElementById('blow-btn').style.pointerEvents = 'none';
             document.getElementById('blow-btn').style.opacity = '0.5';
 
-            // Send wind gust
             const wind = document.getElementById('wind');
             wind.classList.add('blowing');
 
-            // Wait a fraction of a second so the wind hits the candle, then extinguish
             setTimeout(() => {
                 document.getElementById('flame').classList.add('extinguished');
             }, 400);
 
-            // After blew, switch to gifts
             setTimeout(() => {
                 switchScreen('screen-cake', 'screen-gifts');
             }, 2500);
         }
 
-        // --- Screen 5: Final Gifts & Final Note ---
+        // --- Screen 5: Final Gifts & Screen 6 Transition ---
         let fullyOpenedGifts = 0;
 
         function tapGift(el, emojis) {
@@ -452,9 +500,11 @@ Samrat 🙃`;
                 
                 fullyOpenedGifts++;
 
-                // If all 3 gifts are popped, trigger the final special note
+                // Transiton to the final envelope screen after all 3 gifts are popped
                 if(fullyOpenedGifts === 3) {
-                    setTimeout(showFinalSecretNote, 2500);
+                    setTimeout(() => {
+                        switchScreen('screen-gifts', 'screen-final');
+                    }, 2500);
                 }
             }
         }
@@ -480,9 +530,7 @@ Samrat 🙃`;
         function showFinalSecretNote() {
             const finalText = `For only u 🥰\n\n🥰Hera ma sanga un jani ma multiple mistake bhayoo hola I am really sorry 😔😔 for all my mistakes and mailea promise garr xau ke yo mistake harru kahelai repeat hunna and once again happy birthday to you 🎉🎉`;
             
-            showModal(finalText, () => {
-                // You can add logic here if anything should happen when they close the final note
-            }, true);
+            showModal(finalText, null, true);
         }
 
     </script>
